@@ -27,19 +27,27 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const getCards = (rawOutput: string) : Card[] => {
+  const unwrapQuotes = (value: string) => {
+    const trimmed = value.trim();
+    if (trimmed.startsWith('"') && trimmed.endsWith('"') && trimmed.length >= 2) {
+      return trimmed.slice(1, -1).replace(/""/g, '"');
+    }
+    return trimmed;
+  };
+
+  const getCards = (rawOutput: string): Card[] => {
     return rawOutput
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => line.includes(";"))
-    .map((line) => {
-      const [front, ...rest] = line.split(";");
-      return {
-        front: front.trim(),
-        back: rest.join(";").trim(),
-      };
-    })
-  }
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line.includes(";"))
+      .map((line) => {
+        const [front, ...rest] = line.split(";");
+        return {
+          front: unwrapQuotes(front),
+          back: unwrapQuotes(rest.join(";")),
+        };
+      });
+  };
 
   const handleGenerate = async () => {
     setIsLoading(true);

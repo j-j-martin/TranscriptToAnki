@@ -4,19 +4,23 @@ import { Card } from "@/types/Card";
 import { Trash2 } from "lucide-react";
 
 interface FlashcardPreviewProps {
-  cards: Card[]
+  cards: Card[];
   setCards: (val: Card[]) => void;
 }
 
 export function FlashcardPreview({
   cards,
-  setCards
+  setCards,
 }: FlashcardPreviewProps) {
   if (!cards) return null;
 
+  const quote = (text: string) => `"${text.replace(/"/g, '""')}"`;
+
   // Download als .txt Datei auslösen
   const handleDownload = () => {
-    const joinedText = cards.map((card) => `${card.front};${card.back}`).join("\n");
+    const joinedText = cards
+      .map((card) => `${quote(card.front)};${quote(card.back)}`)
+      .join("\n");
     const blob = new Blob([joinedText], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -29,8 +33,20 @@ export function FlashcardPreview({
   };
 
   const handleCardDeletion = (idx: number) => {
-    setCards(cards.filter((_, index) => index != idx))
-  }
+    setCards(cards.filter((_, index) => index !== idx));
+  };
+
+  const handleCardChange = (
+    idx: number,
+    field: keyof Card,
+    value: string
+  ) => {
+    setCards(
+      cards.map((card, index) =>
+        index === idx ? { ...card, [field]: value } : card
+      )
+    );
+  };
 
   return (
     <div className="flex flex-col gap-6 w-full pt-8 border-t border-zinc-200 dark:border-zinc-800">
@@ -60,19 +76,38 @@ export function FlashcardPreview({
               <tr>
                 <th className="py-3 px-4 font-medium w-1/2">Vorderseite</th>
                 <th className="py-3 px-4 font-medium w-1/2">Rückseite</th>
-                <th className="py-3 px-1 font-medium w-1/2">{/*Delete Button*/}</th>
+                <th className="py-3 px-3 font-medium w-12 text-right">
+                  <span className="sr-only">Aktionen</span>
+                </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800 bg-white dark:bg-zinc-950">
               {cards.map((card, idx) => (
-                <tr key={idx} className="hover:bg-zinc-50/50 dark:hover:bg-zinc-900/50">
-                  <td className="py-3 px-4 text-zinc-900 dark:text-zinc-100 align-top">
-                    {card.front}
+                <tr
+                  key={idx}
+                  className="hover:bg-zinc-50/50 dark:hover:bg-zinc-900/50"
+                >
+                  <td className="py-2 px-3 align-top">
+                    <textarea
+                      value={card.front}
+                      onChange={(e) =>
+                        handleCardChange(idx, "front", e.target.value)
+                      }
+                      rows={2}
+                      className="w-full resize-y rounded-lg border border-transparent bg-transparent px-2 py-1.5 text-zinc-900 transition-colors hover:border-zinc-200 focus:border-zinc-400 focus:bg-white focus:outline-none dark:text-zinc-100 dark:hover:border-zinc-800 dark:focus:border-zinc-600 dark:focus:bg-zinc-900"
+                    />
                   </td>
-                  <td className="py-3 px-4 text-zinc-600 dark:text-zinc-300 align-top">
-                    {card.back}
+                  <td className="py-2 px-3 align-top">
+                    <textarea
+                      value={card.back}
+                      onChange={(e) =>
+                        handleCardChange(idx, "back", e.target.value)
+                      }
+                      rows={2}
+                      className="w-full resize-y rounded-lg border border-transparent bg-transparent px-2 py-1.5 text-zinc-600 transition-colors hover:border-zinc-200 focus:border-zinc-400 focus:bg-white focus:outline-none dark:text-zinc-300 dark:hover:border-zinc-800 dark:focus:border-zinc-600 dark:focus:bg-zinc-900"
+                    />
                   </td>
-                  <td className="py-3 px-1 text-zinc-600 dark:text-zinc-300 align-top">
+                  <td className="py-2.5 px-3 text-right align-top">
                     <button
                       onClick={() => handleCardDeletion(idx)}
                       className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:text-zinc-500 dark:hover:bg-red-950/60 dark:hover:text-red-400"
