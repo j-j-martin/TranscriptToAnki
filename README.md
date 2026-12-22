@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Transcript to Anki
+
+A lightweight Next.js web application that converts lecture transcripts, study notes, or articles into Anki-ready flashcards (`Front;Back` format) using the OpenAI API.
+
+## Features
+
+- **AI-Powered Flashcard Generation:** Extracts key concepts, definitions, and relationships from pasted transcripts using OpenAI's Responses API.
+- **Customizable System Prompt:** Tailor the generation rules directly in the UI (pre-configured for German/English AZ-104 Azure study notes by default).
+- **Interactive Preview & Inline Editing:** Review generated cards in a clean table, edit front and back text directly, or remove unwanted cards before exporting.
+- **Safe `.txt` Export:** Downloads a semicolon-separated `.txt` file with automatic CSV-style quoting (`"..."`) so multiline content and quotes import cleanly into Anki.
+- **Dark Mode Support:** Automatically adapts to system light/dark appearance via Tailwind CSS.
+
+## Tech Stack
+
+- **Framework:** Next.js (App Router)
+
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS
+- **AI SDK:** `openai` (Responses API)
+- **Icons:** `lucide-react`
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 18+
+- An OpenAI API key
+
+### Installation
+
+1. Clone the repository and install dependencies:
+   ```bash
+   npm install
+   ```
+
+2. Create a `.env.local` file in the root directory and add your OpenAI API key:
+   ```env
+   OPENAI_API_KEY=sk-your-openai-api-key
+   ```
+
+3. Start the development server:
+   ```bash
+   npm run dev
+   ```
+
+4. Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+## Production & Local Background Hosting (PM2)
+
+To run the app permanently on a fixed local port (e.g., `3050`):
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run build
+PORT=3050 pm2 start npm --name "anki-gen" -- run start -- -p 3050
+pm2 save
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+To update the running instance after code changes:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build && pm2 restart anki-gen
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Importing into Anki
 
-## Learn More
+1. Click **Als .txt herunterladen** to export your flashcards.
+2. Open **Anki** on desktop and click **Import File**.
+3. Select the downloaded `.txt` file.
+4. Set **Field separator** to **Semicolon (`;`)** and confirm the import.
 
-To learn more about Next.js, take a look at the following resources:
+## Project Structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```text
+├── app/
+│   ├── api/
+│   │   └── generate/
+│   │       └── route.ts         # Server-side OpenAI API endpoint
+│   └── page.tsx                 # Main UI & state management
+├── components/
+│   ├── TranscriptForm.tsx       # Transcript input & collapsible system prompt
+│   └── FlashcardPreview.tsx     # Editable flashcard table & .txt exporter
+└── types/
+    └── Card.ts                  # Flashcard TypeScript interface
+```
