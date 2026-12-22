@@ -18,7 +18,8 @@ Regeln:
 Gutes Beispiel:
 "Wofür steht die Performance-Stufe Standard bei einem Storage Account?"
 Schlechtes Beispiel:
-"Wofür steht die Performance-Stufe Standard?"`;
+"Wofür steht die Performance-Stufe Standard?
+- Schreibe unpersönlich mit „man“ oder im Passiv. Niemals „du“ oder „Sie“ (z. B. „Wie wird X konfiguriert?“)."`;
 
 export default function Home() {
   const [transcript, setTranscript] = useState("");
