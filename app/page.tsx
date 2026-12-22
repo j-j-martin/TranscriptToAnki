@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { TranscriptForm } from "@/components/TranscriptForm";
 import { FlashcardPreview } from "@/components/FlashcardPreview";
+import { Card } from "@/types/Card";
 
 const DEFAULT_SYSTEM_PROMPT = `Du bist ein Experte für effektives Lernen und erstellst präzise Anki-Karteikarten aus dem gegebenen Transkript.
 Regeln:
@@ -12,14 +13,33 @@ Regeln:
 - Konzentriere dich auf Kernkonzepte, Definitionen und wichtige Zusammenhänge.
 - Nur Dinge ausgeben, die für die AZ-104-Prüfung relevant sind.
 - Kurz fassen. Lieber einige Karten mehr als zu lange Karten.
-- Fließtext auf deutsch, Azure-Begriffe auf englisch.`;
+- Fließtext auf deutsch, Azure-Begriffe auf englisch.
+- Achte darauf, die Fragen so zu stellen, dass der Kontext daraus klar. wird. Dass es sich um Azure / AZ-104 handelt ist klar, weiterer Kontext sollte aus der Frage ersichtlich sein.
+Gutes Beispiel:
+"Wofür steht die Performance-Stufe Standard bei einem Storage Account?"
+Schlechtes Beispiel:
+"Wofür steht die Performance-Stufe Standard?"`;
 
 export default function Home() {
   const [transcript, setTranscript] = useState("");
   const [systemPrompt, setSystemPrompt] = useState(DEFAULT_SYSTEM_PROMPT);
-  const [rawOutput, setRawOutput] = useState("");
+  const [cards, setCards] = useState<Card[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const getCards = (rawOutput: string) : Card[] => {
+    return rawOutput
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line.includes(";"))
+    .map((line) => {
+      const [front, ...rest] = line.split(";");
+      return {
+        front: front.trim(),
+        back: rest.join(";").trim(),
+      };
+    })
+  }
 
   const handleGenerate = async () => {
     setIsLoading(true);
@@ -38,7 +58,7 @@ export default function Home() {
         throw new Error(data.error || "Etwas ist schiefgelaufen.");
       }
 
-      setRawOutput(data.result);
+      setCards(getCards(data.result));
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -82,8 +102,8 @@ export default function Home() {
 
         {/* Vorschau & Download-Komponente */}
         <FlashcardPreview
-          rawOutput={rawOutput}
-          setRawOutput={setRawOutput}
+          cards={cards}
+          setCards={setCards}
         />
       </main>
     </div>

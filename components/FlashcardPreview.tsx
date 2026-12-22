@@ -1,32 +1,23 @@
 "use client";
 
+import { Card } from "@/types/Card";
+import { Trash2 } from "lucide-react";
+
 interface FlashcardPreviewProps {
-  rawOutput: string;
-  setRawOutput: (val: string) => void;
+  cards: Card[]
+  setCards: (val: Card[]) => void;
 }
 
 export function FlashcardPreview({
-  rawOutput,
-  setRawOutput,
+  cards,
+  setCards
 }: FlashcardPreviewProps) {
-  if (!rawOutput) return null;
-
-  // Zeilen parsen für die visuelle Vorschau
-  const cards = rawOutput
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line) => line.includes(";"))
-    .map((line) => {
-      const [front, ...rest] = line.split(";");
-      return {
-        front: front.trim(),
-        back: rest.join(";").trim(),
-      };
-    });
+  if (!cards) return null;
 
   // Download als .txt Datei auslösen
   const handleDownload = () => {
-    const blob = new Blob([rawOutput], { type: "text/plain;charset=utf-8" });
+    const joinedText = cards.map((card) => `${card.front};${card.back}`).join("\n");
+    const blob = new Blob([joinedText], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
@@ -36,6 +27,10 @@ export function FlashcardPreview({
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
   };
+
+  const handleCardDeletion = (idx: number) => {
+    setCards(cards.filter((_, index) => index != idx))
+  }
 
   return (
     <div className="flex flex-col gap-6 w-full pt-8 border-t border-zinc-200 dark:border-zinc-800">
@@ -65,6 +60,7 @@ export function FlashcardPreview({
               <tr>
                 <th className="py-3 px-4 font-medium w-1/2">Vorderseite</th>
                 <th className="py-3 px-4 font-medium w-1/2">Rückseite</th>
+                <th className="py-3 px-1 font-medium w-1/2">{/*Delete Button*/}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800 bg-white dark:bg-zinc-950">
@@ -76,25 +72,20 @@ export function FlashcardPreview({
                   <td className="py-3 px-4 text-zinc-600 dark:text-zinc-300 align-top">
                     {card.back}
                   </td>
+                  <td className="py-3 px-1 text-zinc-600 dark:text-zinc-300 align-top">
+                    <button
+                      onClick={() => handleCardDeletion(idx)}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-red-50 hover:text-red-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 dark:text-zinc-500 dark:hover:bg-red-950/60 dark:hover:text-red-400"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
-
-      {/* Rohtext-Editor für schnelle Korrekturen vor dem Download */}
-      <div className="flex flex-col gap-2">
-        <label className="text-xs font-medium text-zinc-500 uppercase tracking-wider">
-          Rohtext bearbeiten (Format: Vorderseite;Rückseite)
-        </label>
-        <textarea
-          value={rawOutput}
-          onChange={(e) => setRawOutput(e.target.value)}
-          rows={6}
-          className="w-full rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 p-3 text-xs font-mono text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-zinc-900 dark:focus:ring-zinc-100"
-        />
-      </div>
     </div>
   );
 }
