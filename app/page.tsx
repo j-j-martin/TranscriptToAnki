@@ -19,7 +19,7 @@ Gutes Beispiel:
 "Wofür steht die Performance-Stufe Standard bei einem Storage Account?"
 Schlechtes Beispiel:
 "Wofür steht die Performance-Stufe Standard?
-- Schreibe unpersönlich mit „man“ oder im Passiv. Niemals „du“ oder „Sie“ (z. B. „Wie wird X konfiguriert?“)."`;
+- Nutze „man“ statt „du“ oder „Sie“. Passiv nur, wenn es eindeutig bleibt (z. B. „Wie stellt man X her?“ statt „Wie wird X hergestellt?“)."`;
 
 export default function Home() {
   const [transcript, setTranscript] = useState("");
